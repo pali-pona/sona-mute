@@ -6,6 +6,8 @@ from typing import TypeVar
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator, Generator
 
+from sonatoki.Filters import ProperName
+
 # LOCAL
 from sonamute.ilo import ILO
 from sonamute.smtypes import (
@@ -141,7 +143,9 @@ def words_of(sents: Generator[Sentence]) -> Generator[tuple[str, ...]]:
 
 def lowered(sents: Generator[tuple[str, ...]]) -> Generator[tuple[str, ...]]:
     for sent in sents:
-        sent = tuple(word.lower() for word in sent)
+        sent = tuple(
+            word.title() if ProperName.filter(word) else word.lower() for word in sent
+        )
         yield sent
 
 
