@@ -26,6 +26,13 @@ CREATE TABLE author (
     CONSTRAINT orig_id_platform_id_unique_author UNIQUE (orig_id, platform_id)
 );
 
+CREATE TABLE container (
+    id bigint NOT NULL PRIMARY KEY,
+    platform_id smallint NOT NULL REFERENCES platform (id) ON DELETE CASCADE,
+    parent_id bigint REFERENCES container (orig_id) ON DELETE CASCADE,
+    name text NOT NULL
+);
+CREATE INDEX container_parent_id_idx ON container (parent_id);
 
 CREATE TABLE message (
     id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -33,7 +40,7 @@ CREATE TABLE message (
     platform_id smallint NOT NULL REFERENCES platform (id) ON DELETE CASCADE,
     author_id int NOT NULL REFERENCES author (id) ON DELETE CASCADE,
     community_id int NOT NULL REFERENCES community (id) ON DELETE CASCADE,
-    container_id bigint NOT NULL, -- for levels of organization beyond community
+    container_id bigint NOT NULL REFERENCES container (id) ON DELETE CASCADE, -- for levels of organization beyond community
 
     postdate timestamptz NOT NULL,
     content text NOT NULL,
@@ -45,7 +52,9 @@ CREATE TABLE message (
 CREATE INDEX message_is_counted_postdate_idx
 ON message (postdate)
 WHERE is_counted = true;
-
+CREATE INDEX message_container_postdate_idx
+ON message (container_id, postdate)
+WHERE is_counted = true;
 
 CREATE TABLE sentence (
     -- tracks a unique sequence of words as spoken by a user

@@ -96,6 +96,13 @@ class Community(TypedDict):
     name: str
 
 
+class Container(TypedDict):
+    id: int
+    parent_id: int
+    platform: NotRequired[Platform]
+    name: str
+
+
 class Author(TypedDict):
     id: UUID
     platform: NotRequired[Platform]

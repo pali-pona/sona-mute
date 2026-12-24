@@ -66,6 +66,9 @@ class PlatformFetcher:
         return False
 
     @abstractmethod
+    def get_container(self, raw_src: Any) -> Container: ...
+
+    @abstractmethod
     def get_community(self, raw_src: Any) -> Community: ...
 
     @abstractmethod
