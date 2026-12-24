@@ -147,16 +147,37 @@ class DiscordFetcher(FileFetcher):
                 yield data
 
     @override
+    def get_community(self, raw_src: DiscordJSON) -> Community:
+        community_id = int_to_uuid(int(raw_src["guild"]["id"]))
+        community_name: str = raw_src["guild"]["name"]
+        community: Community = {
+            "id": community_id,
+            "name": community_name,
+            "platform": self.platform,
+        }
+        return community
+
+    @override
+    def get_author(self, raw_msg: DiscordMessageJSON) -> Author:
+        author_id = int_to_uuid(int(raw_msg["author"]["id"]))
+        author_name: str = raw_msg["author"]["name"]
+        is_bot: bool = raw_msg["author"]["isBot"]
+        is_webhook: bool = is_msg_from_webhook(raw_msg)
+        author: Author = {
+            "id": author_id,
+            "name": author_name,
+            "platform": self.platform,
+            "is_bot": is_bot,
+            "is_webhook": is_webhook,
+            # NOTE: If an author is a webhook, we know to check it later in PluralKit
+        }
+        return author
+
+    @override
     def get_messages(self) -> Generator[PreMessage, None, None]:
         for f in self.get_files():
             container_id = int(f["channel"]["id"])
-            community_id = int_to_uuid(int(f["guild"]["id"]))
-            community_name: str = f["guild"]["name"]
-            community: Community = {
-                "id": community_id,
-                "name": community_name,
-                "platform": self.platform,
-            }
+            community = self.get_community(f)
 
             for m in f.get("messages", []):
                 if is_system(m):
@@ -171,18 +192,7 @@ class DiscordFetcher(FileFetcher):
                 if self.seen(id):
                     continue
 
-                author_id = int_to_uuid(int(m["author"]["id"]))
-                author_name: str = m["author"]["name"]
-                is_bot: bool = m["author"]["isBot"]
-                is_webhook: bool = is_msg_from_webhook(m)
-                author: Author = {
-                    "id": author_id,
-                    "name": author_name,
-                    "platform": self.platform,
-                    "is_bot": is_bot,
-                    "is_webhook": is_webhook,
-                    # NOTE: If an author is a webhook, we know to check it later in PluralKit
-                }
+                author = self.get_author(m)
 
                 postdate_str: str = m["timestamp"]
                 postdate = datetime.fromisoformat(postdate_str)
