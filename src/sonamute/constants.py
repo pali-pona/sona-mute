@@ -15,6 +15,12 @@ IGNORED_COMMUNITIES_MAP: dict[int, set[int]] = {
     },
 }
 
+
+# NOTE: these are langsimp channels specific to toki pona
+# 1067915813153165453 - resources
+# 1067915699386855545 - tp general
+# 1067918978699251732 - random thread
+# 1388900276869533809 - random thread
 IGNORED_CONTAINERS_MAP: dict[int, set[int]] = {
     KnownPlatforms.Discord.value: {
         316066233755631616,  # mapona/jaki
@@ -30,6 +36,14 @@ IGNORED_CONTAINERS_MAP: dict[int, set[int]] = {
         1366284542834376755,  # mapona/toki-suli/o ike e sona ilo
         1510089529246224455,  # mapona/toki-suli/toki Gibberish
         1509549970368364638,  # mapona/toki-suli/Empire of Xednov
+        949775981026115607,  # langsimp/general (false positive rate too high)
+        992820413618999328,  # langsimp/serbo-croatian
+        953079738124087306,  # langsimp/tagalog
+        951900993463914507,  # langsimp/dutch
+        977774628044947506,  # langsimp/polish
+        950076995973316638,  # langsimp/south american langs
+        950076751290191903,  # langsimp/spanish
+        1124442099564171394,  # langsimp/turkish challenge
     }
 }
 
