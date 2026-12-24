@@ -20,6 +20,18 @@ destroy:
 logs:
 	${MAIN} logs
 
+build-api:
+	${MAIN} build api
+
+up-api:
+	${MAIN} up -d api
+
+stop-api:
+	${MAIN} stop api
+
+logs-api:
+	${MAIN} logs api
+
 dump:
 	PGPASSWORD=$(POSTGRES_PASSWORD) ./dump-to-sqlite.sh "$(POSTGRES_HOST)" "$(POSTGRES_PORT)" "$(POSTGRES_USER)" "$(POSTGRES_DB)" "$$(date +%Y-%m-%d).sqlite"
 
@@ -27,4 +39,4 @@ psql:
 	PGPASSWORD=$(POSTGRES_PASSWORD) psql --host $(POSTGRES_HOST) --port $(POSTGRES_PORT) --user $(POSTGRES_USER) --db $(POSTGRES_DB)
 
 run:
-	pdm run python ./src/sonamute/__main__.py
+	pdm run python ./src/sonamute/__main__.py --log-level DEBUG
